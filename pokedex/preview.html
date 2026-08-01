@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Vista previa - Diseño Pokedex</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  /* --- Paleta: carcasa de Pokedex clásica + pantalla CRT --- */
+  --shell-red: #e3350d;
+  --shell-red-dark: #a8240a;
+  --shell-black: #1c1c1e;
+  --screen-bg: #0d1f14;
+  --screen-glow: #7CFF9E;
+  --screen-glow-dim: #3f8f56;
+  --cream: #f4efe6;
+  --gold: #ffcb05;
+
+  /* colores de tipo Pokemon (referencia estándar de la franquicia) */
+  --type-normal: #A8A878; --type-fire: #F08030; --type-water: #6890F0;
+  --type-electric: #F8D030; --type-grass: #78C850; --type-ice: #98D8D8;
+  --type-fighting: #C03028; --type-poison: #A040A0; --type-ground: #E0C068;
+  --type-flying: #A890F0; --type-psychic: #F85888; --type-bug: #A8B820;
+  --type-rock: #B8A038; --type-ghost: #705898; --type-dragon: #7038F8;
+  --type-dark: #705848; --type-steel: #B8B8D0; --type-fairy: #EE99AC;
+
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-mono: 'Space Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #2b2b2e;
+  font-family: var(--font-mono);
+}
+
+/* ============ CARCASA ============ */
+.pokedex-shell {
+  max-width: 900px;
+  margin: 40px auto;
+  background: linear-gradient(155deg, var(--shell-red) 0%, var(--shell-red-dark) 100%);
+  border-radius: 28px;
+  padding: 28px 28px 34px;
+  box-shadow:
+    0 0 0 6px var(--shell-black),
+    0 0 0 10px #3a3a3c,
+    0 24px 60px rgba(0,0,0,0.5);
+  position: relative;
+}
+
+/* las dos "luces" icónicas arriba a la izquierda */
+.pokedex-lights {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.light-main {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #bfefff, #4fb8e8 40%, #1a5c8c 100%);
+  border: 3px solid var(--shell-black);
+  box-shadow: 0 0 14px rgba(120, 220, 255, 0.7);
+}
+.light-small { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--shell-black); }
+.light-small.red    { background: #ff4d4d; }
+.light-small.yellow { background: var(--gold); }
+.light-small.green  { background: var(--screen-glow); }
+
+.pokedex-title {
+  font-family: var(--font-pixel);
+  color: var(--cream);
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin: 0 0 16px 4px;
+  text-shadow: 2px 2px 0 var(--shell-black);
+}
+
+/* ============ PANTALLA ============ */
+.pokedex-screen {
+  background: var(--screen-bg);
+  border-radius: 10px;
+  padding: 22px;
+  border: 4px solid var(--shell-black);
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.7), inset 0 0 0 2px #000;
+  position: relative;
+  overflow: hidden;
+}
+
+/* efecto de líneas de escaneo CRT */
+.pokedex-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,0) 0px,
+    rgba(0,0,0,0) 2px,
+    rgba(0,0,0,0.18) 3px
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.screen-label {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--screen-glow);
+  text-shadow: 0 0 6px var(--screen-glow);
+  margin-bottom: 14px;
+  opacity: 0.85;
+}
+
+/* ============ GRID DE POKEMON ============ */
+.pokemon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.pokemon-tile {
+  background: rgba(124, 255, 158, 0.05);
+  border: 2px solid var(--screen-glow-dim);
+  border-radius: 6px;
+  padding: 10px 8px 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  text-align: center;
+}
+.pokemon-tile:hover, .pokemon-tile:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--screen-glow);
+  box-shadow: 0 0 16px rgba(124,255,158,0.4);
+  outline: none;
+}
+
+.pokemon-tile img {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px rgba(124,255,158,0.3));
+}
+
+.pokemon-id {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--screen-glow-dim);
+  margin-top: 2px;
+}
+
+.pokemon-name {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--screen-glow);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+/* ============ BOTONES FÍSICOS (paginación) ============ */
+.pokedex-controls {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.dpad-btn {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--cream);
+  background: var(--shell-black);
+  border: none;
+  border-radius: 999px;
+  padding: 14px 22px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #000, 0 6px 10px rgba(0,0,0,0.4);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.dpad-btn:hover { transform: translateY(1px); box-shadow: 0 3px 0 #000, 0 4px 8px rgba(0,0,0,0.4); }
+.dpad-btn:active { transform: translateY(4px); box-shadow: none; }
+.dpad-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: 0 4px 0 #000; }
+
+.page-readout {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--screen-glow);
+  align-self: center;
+  text-shadow: 0 0 6px var(--screen-glow);
+}
+
+/* ============ DETALLE ============ */
+.detail-layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+  z-index: 1;
+  position: relative;
+}
+@media (max-width: 600px) {
+  .detail-layout { grid-template-columns: 1fr; }
+}
+
+.detail-sprite-box {
+  background: rgba(124,255,158,0.06);
+  border: 2px solid var(--screen-glow-dim);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.detail-sprite-box img { width: 100%; image-rendering: pixelated; }
+
+.detail-name-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.detail-name {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--screen-glow);
+  text-transform: uppercase;
+  text-shadow: 0 0 8px var(--screen-glow);
+}
+.detail-number {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--screen-glow-dim);
+}
+
+.type-badge {
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 4px;
+  margin-right: 6px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.3);
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--cream);
+  text-transform: uppercase;
+}
+.stat-bar-track {
+  height: 10px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--screen-glow-dim);
+}
+.stat-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--screen-glow-dim), var(--screen-glow));
+  box-shadow: 0 0 6px var(--screen-glow);
+}
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--screen-glow);
+  text-align: right;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 20px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--cream);
+  background: var(--shell-black);
+  padding: 10px 16px;
+  border-radius: 999px;
+  text-decoration: none;
+  box-shadow: 0 4px 0 #000;
+}
+
+</style>
+</head>
+<body>
+
+<div class="pokedex-shell">
+  <div class="pokedex-lights">
+    <div class="light-main"></div>
+    <div class="light-small red"></div>
+    <div class="light-small yellow"></div>
+    <div class="light-small green"></div>
+  </div>
+  <h1 class="pokedex-title">POKÉDEX — LISTA NACIONAL</h1>
+
+  <div class="pokedex-screen">
+    <div class="screen-label">MOSTRANDO 1–18</div>
+    <div class="pokemon-grid" id="grid"></div>
+  </div>
+
+  <div class="pokedex-controls">
+    <button class="dpad-btn" disabled>◀ ATRÁS</button>
+    <span class="page-readout">PÁG. 01</span>
+    <button class="dpad-btn" id="next-btn">SIGUIENTE ▶</button>
+  </div>
+</div>
+
+<div class="pokedex-shell" id="detail-shell" style="display:none; margin-top: 20px;">
+  <div class="pokedex-lights">
+    <div class="light-main"></div>
+    <div class="light-small red"></div>
+    <div class="light-small yellow"></div>
+    <div class="light-small green"></div>
+  </div>
+  <h1 class="pokedex-title">POKÉDEX — FICHA DE DATOS</h1>
+  <div class="pokedex-screen">
+    <div class="detail-layout" id="detail-content"></div>
+  </div>
+</div>
+
+<script>
+async function loadList() {
+  const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=18&offset=0');
+  const data = await res.json();
+  const grid = document.getElementById('grid');
+  data.results.forEach(p => {
+    const id = p.url.split('/').filter(Boolean).pop();
+    const tile = document.createElement('button');
+    tile.className = 'pokemon-tile';
+    tile.innerHTML = `
+      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png" alt="${p.name}">
+      <div class="pokemon-id">#${String(id).padStart(3,'0')}</div>
+      <div class="pokemon-name">${p.name}</div>
+    `;
+    tile.onclick = () => showDetail(p.name);
+    grid.appendChild(tile);
+  });
+}
+
+const STAT_LABELS = {hp:'HP',attack:'ATK',defense:'DEF','special-attack':'SP.ATK','special-defense':'SP.DEF',speed:'SPD'};
+
+async function showDetail(name) {
+  const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${name}`);
+  const p = await res.json();
+  const sprite = (p.sprites.other && p.sprites.other['official-artwork'] && p.sprites.other['official-artwork'].front_default) || p.sprites.front_default;
+  const typesHtml = p.types.map(t => `<span class="type-badge" style="background: var(--type-${t.type.name})">${t.type.name}</span>`).join('');
+  const statsHtml = p.stats.map(s => `
+    <div class="stat-row">
+      <span class="stat-label">${STAT_LABELS[s.stat.name] || s.stat.name}</span>
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${Math.min(100,(s.base_stat/180)*100)}%"></div></div>
+      <span class="stat-value">${s.base_stat}</span>
+    </div>`).join('');
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-sprite-box"><img src="${sprite}" alt="${p.name}"></div>
+    <div>
+      <div class="detail-name-row">
+        <span class="detail-name">${p.name}</span>
+        <span class="detail-number">#${String(p.id).padStart(3,'0')}</span>
+      </div>
+      <div style="margin-bottom:16px">${typesHtml}</div>
+      ${statsHtml}
+      <div style="margin-top:14px; font-family: var(--font-mono); color: var(--cream); font-size:12px;">
+        Altura: ${p.height/10} m &nbsp;·&nbsp; Peso: ${p.weight/10} kg
+      </div>
+    </div>
+  `;
+  document.getElementById('detail-shell').style.display = 'block';
+  document.getElementById('detail-shell').scrollIntoView({behavior:'smooth'});
+}
+
+document.getElementById('next-btn').onclick = () => alert('En la app real esto cambia de página. Aquí es solo una vista previa estática.');
+
+loadList();
+</script>
+</body>
+</html>
